@@ -3,6 +3,8 @@ import { useKeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
 import { generateGameObjects } from "../services/aiService";
 import { useAudio } from "../lib/stores/useAudio";
+import { useIsMobile } from "../hooks/use-is-mobile";
+import { mobileMovement } from "./MobileControls";
 
 enum Controls {
   forward = 'forward',
@@ -28,6 +30,7 @@ export default function AIGeneratedObjects() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [, getKeys] = useKeyboardControls<Controls>();
   const { playSuccess } = useAudio();
+  const isMobile = useIsMobile();
 
   // Pre-calculate some initial objects to avoid Math.random in render
   const initialObjects = useMemo(() => [
@@ -67,10 +70,16 @@ export default function AIGeneratedObjects() {
     }
   }, [isGenerating, playSuccess]);
 
-  // Check for generation key press
-  const keys = getKeys();
-  if (keys.generate && !isGenerating) {
-    handleGenerate();
+  // Check for generation - keyboard or mobile
+  if (!isMobile) {
+    const keys = getKeys();
+    if (keys.generate && !isGenerating) {
+      handleGenerate();
+    }
+  } else {
+    if (mobileMovement.generate && !isGenerating) {
+      handleGenerate();
+    }
   }
 
   const allObjects = [...initialObjects, ...objects];

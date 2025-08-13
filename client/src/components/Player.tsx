@@ -4,6 +4,8 @@ import { useKeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
 import { usePlayer } from "../lib/stores/usePlayer";
 import { useAudio } from "../lib/stores/useAudio";
+import { useIsMobile } from "../hooks/use-is-mobile";
+import { mobileMovement } from "./MobileControls";
 
 enum Controls {
   forward = 'forward',
@@ -20,6 +22,7 @@ export default function Player() {
   const { position, velocity, isGrounded, setPosition, setVelocity, setGrounded } = usePlayer();
   const { playHit } = useAudio();
   const [, getKeys] = useKeyboardControls<Controls>();
+  const isMobile = useIsMobile();
 
   const moveSpeed = 0.1;
   const jumpForce = 0.3;
@@ -31,29 +34,45 @@ export default function Player() {
     const keys = getKeys();
     const currentVelocity = { ...velocity };
 
-    // Handle horizontal movement
-    if (keys.forward) {
-      currentVelocity.z -= moveSpeed;
-      console.log("Moving forward");
-    }
-    if (keys.backward) {
-      currentVelocity.z += moveSpeed;
-      console.log("Moving backward");
-    }
-    if (keys.leftward) {
-      currentVelocity.x -= moveSpeed;
-      console.log("Moving left");
-    }
-    if (keys.rightward) {
-      currentVelocity.x += moveSpeed;
-      console.log("Moving right");
-    }
+    // Handle movement - keyboard or mobile
+    if (isMobile) {
+      // Mobile movement
+      if (mobileMovement.x !== 0 || mobileMovement.z !== 0) {
+        currentVelocity.x += mobileMovement.x * moveSpeed;
+        currentVelocity.z += mobileMovement.z * moveSpeed;
+      }
+      
+      // Mobile jump
+      if (mobileMovement.jump && isGrounded) {
+        currentVelocity.y = jumpForce;
+        setGrounded(false);
+        console.log("Mobile jumping");
+      }
+    } else {
+      // Keyboard movement
+      if (keys.forward) {
+        currentVelocity.z -= moveSpeed;
+        console.log("Moving forward");
+      }
+      if (keys.backward) {
+        currentVelocity.z += moveSpeed;
+        console.log("Moving backward");
+      }
+      if (keys.leftward) {
+        currentVelocity.x -= moveSpeed;
+        console.log("Moving left");
+      }
+      if (keys.rightward) {
+        currentVelocity.x += moveSpeed;
+        console.log("Moving right");
+      }
 
-    // Handle jumping
-    if (keys.jump && isGrounded) {
-      currentVelocity.y = jumpForce;
-      setGrounded(false);
-      console.log("Jumping");
+      // Keyboard jumping
+      if (keys.jump && isGrounded) {
+        currentVelocity.y = jumpForce;
+        setGrounded(false);
+        console.log("Jumping");
+      }
     }
 
     // Apply gravity

@@ -2,13 +2,16 @@ import { useState } from "react";
 import { useGame } from "../lib/stores/useGame";
 import { usePlayer } from "../lib/stores/usePlayer";
 import { useAudio } from "../lib/stores/useAudio";
+import { useIsMobile } from "../hooks/use-is-mobile";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import MobileControls from "./MobileControls";
 
 export default function GameUI() {
   const { phase, start, restart } = useGame();
   const { position } = usePlayer();
   const { toggleMute, isMuted } = useAudio();
+  const isMobile = useIsMobile();
   const [showHelp, setShowHelp] = useState(false);
 
   return (
@@ -20,9 +23,11 @@ export default function GameUI() {
             <div className="space-y-2">
               <div>Phase: {phase}</div>
               <div>Position: {position.x.toFixed(1)}, {position.y.toFixed(1)}, {position.z.toFixed(1)}</div>
-              <div className="text-sm text-gray-300">
-                Press G to generate AI objects
-              </div>
+              {!isMobile && (
+                <div className="text-sm text-gray-300">
+                  กด G เพื่อสร้างวัตถุด้วย AI
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -44,10 +49,20 @@ export default function GameUI() {
             </CardHeader>
             <CardContent>
               <div className="space-y-2 text-sm">
-                <div><strong>WASD / Arrow Keys:</strong> Move</div>
-                <div><strong>Space:</strong> Jump</div>
-                <div><strong>G:</strong> Generate AI Objects</div>
-                <div><strong>E:</strong> Interact</div>
+                {isMobile ? (
+                  <>
+                    <div><strong>แผงจอยสติ๊ก:</strong> เคลื่อนไหว</div>
+                    <div><strong>ปุ่มกระโดด:</strong> กระโดด</div>
+                    <div><strong>ปุ่มสร้าง AI:</strong> สร้างวัตถุด้วย AI</div>
+                  </>
+                ) : (
+                  <>
+                    <div><strong>WASD / ลูกศร:</strong> เคลื่อนไหว</div>
+                    <div><strong>Space:</strong> กระโดด</div>
+                    <div><strong>G:</strong> สร้างวัตถุด้วย AI</div>
+                    <div><strong>E:</strong> โต้ตอบ</div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -87,7 +102,10 @@ export default function GameUI() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-center text-gray-300">
-                Explore a 3D world with AI-generated content. Use WASD to move, Space to jump, and G to generate new objects with AI.
+                {isMobile 
+                  ? "สำรวจโลก 3D ด้วยเนื้อหาที่สร้างด้วย AI ใช้จอยสติ๊กเพื่อเคลื่อนไหว และปุ่มต่างๆ เพื่อกระโดดและสร้างวัตถุด้วย AI"
+                  : "สำรวจโลก 3D ด้วยเนื้อหาที่สร้างด้วย AI ใช้ WASD เพื่อเคลื่อนไหว Space เพื่อกระโดด และ G เพื่อสร้างวัตถุด้วย AI"
+                }
               </p>
               <div className="flex justify-center">
                 <Button onClick={start} className="bg-green-600 hover:bg-green-700 text-white">
@@ -98,6 +116,9 @@ export default function GameUI() {
           </Card>
         </div>
       )}
+      
+      {/* Mobile Controls */}
+      {isMobile && phase === "playing" && <MobileControls />}
     </div>
   );
 }
