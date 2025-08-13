@@ -1,6 +1,6 @@
 # Overview
 
-This is a 3D web-based game built with React Three Fiber, featuring AI-powered object generation through OpenAI's GPT-4 API. The game provides an interactive 3D world where players can move around, explore terrain, and dynamically generate game objects using artificial intelligence. The project uses a modern full-stack architecture with TypeScript, combining a React frontend with an Express.js backend.
+This is an AI-powered game creation platform that generates complete 3D games based on natural language commands. Users can describe any type of game, and the AI will create everything: 3D models, terrain, gameplay mechanics, UI, and complete game worlds. The platform supports real-time game generation, modification, and restart capabilities. Built with React Three Fiber and OpenAI's GPT-4 API for comprehensive AI-driven game development.
 
 # User Preferences
 
